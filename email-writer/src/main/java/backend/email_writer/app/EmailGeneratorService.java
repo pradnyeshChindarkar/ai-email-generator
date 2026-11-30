@@ -30,7 +30,6 @@ public class EmailGeneratorService {
     public String generateEmailReply(EmailRequest emailRequest) {
         // building a prompt
         String prompt = promptBuilder(emailRequest);
-
         // structuring the request
         // {
         // "contents": [{"parts": [{"text": "Explain how AI works in a few words"}] }]
@@ -45,23 +44,23 @@ public class EmailGeneratorService {
         // getting response
         try {
             String jsonBody = objectMapper.writeValueAsString(requestBody);
-            String url = geminiURL + geminiAPIKey;
+            String url = geminiURL;
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("Content-Type", "application/json")
+                    .header("X-goog-api-key", geminiAPIKey)
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
             JsonNode jsonNode = objectMapper.readTree(response.body());
             return jsonNode
                     .path("candidates")
-                    .get(0)
+                    .path(0)
                     .path("content")
                     .path("parts")
-                    .get(0)
+                    .path(0)
                     .path("text")
                     .asString();
 

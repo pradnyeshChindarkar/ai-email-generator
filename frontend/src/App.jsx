@@ -1,5 +1,4 @@
 import TextField from "@mui/material/TextField";
-import "./App.css";
 import Container from "@mui/material/Container";
 import { useState } from "react";
 import FormControl from "@mui/material/FormControl";
@@ -15,6 +14,7 @@ function App() {
   const [error, setError] = useState("");
   const [generatedReply, setGeneratedReply] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isTextCopied, setisTextCopied] = useState(false);
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -22,9 +22,13 @@ function App() {
     try {
       const response = await axios.post(
         "http://localhost:8080/api/email/generate",
-        { emailContent, tone }
+        { emailContent, tone },
       );
-      setGeneratedReply(typeof response.data==='string'? response.data : JSON.stringify(response.data));
+      setGeneratedReply(
+        typeof response.data === "string"
+          ? response.data
+          : JSON.stringify(response.data),
+      );
     } catch (error) {
       setError("Failed to generate email reply. Please try again later", error);
       console.log(error);
@@ -71,7 +75,7 @@ function App() {
       </Button>
       {error && <h4 style={{ color: "red" }}>{error}</h4>}
       <br />
-      {generatedReply && (
+      {true && (
         <>
           <TextField
             rows={6}
@@ -86,10 +90,23 @@ function App() {
           <Button
             variant="outlined"
             sx={{ mt: 2 }}
-            onClick={() => navigator.clipboard.writeText(generatedReply)}
+            onClick={() =>
+              navigator.clipboard
+                .writeText(generatedReply)
+                .then(
+                  () => {
+                    setisTextCopied(true)
+                  },
+                  () => {
+                    console.log("failed to copy");
+                  },
+                )
+                .catch((e) => console.log(e))
+            }
           >
             Copy to clipboard
           </Button>
+          {isTextCopied && <span style={{textAlign:'center'}}>TextCopied</span>}
         </>
       )}
     </Container>
