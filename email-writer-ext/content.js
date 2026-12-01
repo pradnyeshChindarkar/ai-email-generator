@@ -1,102 +1,262 @@
-function createReplyButton() {
-    const button = document.createElement('div')
-    button.className = 'T-I J-J5-Ji aoO v7 T-I-atl L3'
-    button.innerHTML = 'Generate Reply'
-    button.setAttribute('role', 'button')
-    button.setAttribute('data-tooltip', 'Generate AI Reply')
-    button.style.borderRadius='18px'
-    button.style.marginRight='0.5rem'
-    return button;
-}
-
-function getMailToolbar() {
-    const selectors = ['.btC', '.gU.Up', '.aDh', '[role="presentation"]']
-    for (const selector of selectors) {
-        const toolbar = document.querySelector(selector);
-        if (toolbar) {
-            return toolbar;
-        }
-        return null;
+function getMailToolbar2() {
+    const toolbar = document.querySelector('div.bAK');
+    if (toolbar) {
+        return toolbar;
     }
+    return null;
 }
 
 function getEmailContent() {
-    const selectors = ['.a3s.aiL'];
-
-    for (const selector of selectors) {
-        const emailContent = document.querySelector(selector);
-        if (emailContent) {
-            return emailContent.innerText.trim();
-        }
-        return '';
+    const emailContent = document.querySelector(".a3s.aiL");
+    if (emailContent) {
+        return emailContent.innerText.trim();
     }
+    return '';
+}
+
+const createReplyDialog = () => {
+    const dialog = document.createElement('dialog');
+    dialog.classList.add('ai-reply-dialog');
+
+    dialog.innerHTML = `
+        <div class="dialog-header">
+            <h2>AI Email Assistant</h2>
+            <button class="close-dialog">&times;</button>
+        </div>
+
+        <div class="dialog-body">
+            <label for="reply-tone">Select Reply Tone</label>
+            <select id="reply-tone">
+                <option value="professional">Professional</option>
+                <option value="friendly">Friendly</option>
+                <option value="formal">Formal</option>
+                <option value="casual">Casual</option>
+            </select>
+
+            <label for="reply-instructions">Additional Instructions</label>
+            <textarea
+                id="reply-instructions"
+                placeholder="E.g. Keep the reply short and polite..."
+            ></textarea>
+        </div>
+
+        <div class="dialog-footer">
+            <button class="cancel-btn">Cancel</button>
+            <button class="generate-btn">Generate Reply</button>
+        </div>
+    `;
+
+    return dialog;
+};
+
+const injectDialogStyles = () => {
+    const style = document.createElement('style');
+
+    style.textContent = `
+        .ai-reply-dialog {
+            width: 400px;
+            border: none;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            font-family: Arial, sans-serif;
+        }
+
+        .ai-reply-dialog::backdrop {
+            background: rgba(0,0,0,0.45);
+        }
+
+        .dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dialog-header h2 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .close-dialog {
+            border: none;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .dialog-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .dialog-body select,
+        .dialog-body textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .dialog-body textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        
+
+        .dialog-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .dialog-footer button {
+            padding: 10px 16px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .cancel-btn {
+        background: #FFF;
+        }
+
+        .generate-btn {
+            background: #0b57d0;
+            color: white;
+            border-radius: 18px;
+        }
+    `;
+
+    document.head.appendChild(style);
+};
+
+const createReplyButton2 = () => {
+    const button2 = document.createElement('div')
+    button2.classList = 'wG J-Z-I'
+    button2.setAttribute('role', 'button')
+    button2.setAttribute('tabindex', '0');
+    button2.setAttribute('data-tooltip', 'Generate Reply')
+    button2.innerText = 'AI'
+    return button2
 }
 
 const injectBtn = () => {
-    const doesBtnExists = document.querySelector(".ai-reply-btn");
-    if (doesBtnExists) doesBtnExists.remove();
+    const doesBtn2Exists = document.querySelector("div.ai-reply-btn2");
 
-    const toolbar = getMailToolbar();
-    if (!toolbar) {
-        console.error("Toolbar not found");
+    if (doesBtn2Exists) doesBtn2Exists.remove();
+
+    const toolbar2 = getMailToolbar2();
+    if (!toolbar2) {
+        console.error("Toolbar2 not found");
         return;
     }
 
-    const replyButton = createReplyButton();
-    replyButton.classList.add("ai-reply-btn");
-    replyButton.addEventListener('click', async () => {
-        try {
-            replyButton.innerHTML = "Generating...";
-            replyButton.ariaDisabled = true
+    const replyButton2 = createReplyButton2();
+    replyButton2.classList.add("ai-reply-btn2");
 
-            const emailContent = getEmailContent();
-            const response = await fetch('http://localhost:8080/api/email/generate', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    emailContent: emailContent,
-                    tone: "professional"
-                })
+    toolbar2.insertBefore(replyButton2, toolbar2.firstChild)
 
-            })
+    const replyDialog = createReplyDialog();
+    document.body.appendChild(replyDialog);
 
-            if (!response.ok) {
-                throw new Error('Request Failed')
-            }
-
-            const generatedReply = await response.text();
-
-            const replyTextBox = document.querySelector('[role="textbox"] [g_editable="true"]');
-
-            if (replyTextBox) {
-                replyTextBox.focus();
-                document.execCommand('insertText', false, generatedReply);
-            } else {
-                console.error("TextBox not found")
-            }
-        } catch (error) {
-            console.error(error)
-            alert('Email generation failed. Please try again later')
-        } finally {
-            replyButton.innerText = 'Generate Reply'
-            replyButton.ariaDisabled = false;
-        }
+    replyButton2.addEventListener('click', () => {
+        injectDialogStyles();
+        replyDialog.showModal()
     })
 
-    const button = document.createElement('td')
-    button.appendChild(replyButton);
+    replyDialog.querySelector('.close-dialog')
+        .addEventListener('click', () => {
+            replyDialog.close();
+        });
 
-    toolbar.insertBefore(button, toolbar.firstChild)
+    replyDialog.querySelector('.cancel-btn')
+        .addEventListener('click', () => {
+            replyDialog.close();
+        });
 
+    const generateBtn = replyDialog.querySelector('.generate-btn');
+
+    generateBtn.addEventListener('click', async () => {
+
+        try {
+            generateBtn.textContent = "Generating...";
+            generateBtn.ariaDisabled = true;
+
+            const tone = replyDialog.querySelector('#reply-tone').value;
+
+            const instructions = replyDialog
+                .querySelector('#reply-instructions').value;
+
+            const emailContent = getEmailContent();
+
+            if (!emailContent) {
+                throw new Error("Email content not found");
+            }
+
+            const emailData = {
+                emailContent,
+                tone,
+                instructions
+            };
+
+            const response = await chrome.runtime.sendMessage({
+                action: "GENERATE_EMAIL_REPLY",
+                data: emailData
+            });
+
+            if (!response || response.data === '') {
+                throw new Error("No response received from background service");
+            }
+
+            if (!response.success) {
+                throw new Error(response.error || "Email generation failed");
+            }
+
+            console.log("Generated Reply:", response);
+
+            const generatedReply = response.data;
+
+            const replyTextBox = document.querySelector(
+                '[role="textbox"][contenteditable="true"]'
+            );
+
+            if (!replyTextBox) {
+                throw new Error("Gmail reply textbox not found");
+            }
+
+            replyTextBox.focus();
+
+            document.execCommand(
+                'insertText',
+                false,
+                generatedReply
+            );
+
+            replyDialog.close();
+
+        } catch (error) {
+
+            console.error("Email generation error:", error);
+
+            alert(error.message || "Email generation failed");
+
+        } finally {
+
+            generateBtn.ariaDisabled = false;
+            generateBtn.textContent = "Generate Reply";
+        }
+    });
 }
+
 const observer = new MutationObserver((mutationList) => {
     for (const mutation of mutationList) {
         const addedNodes = Array.from(mutation.addedNodes);
         const hasElements = addedNodes.some(node =>
             node.nodeType === Node.ELEMENT_NODE &&
-            (node.matches('.btC, [role="dialog"], .aDh') || node.querySelector('.btC, [role="dialog"], .aDh'))
+            (node.matches('.btC, .aDh') || node.querySelector('.btC, .aDh'))
         );
 
         if (hasElements) {
@@ -109,4 +269,5 @@ const observer = new MutationObserver((mutationList) => {
 observer.observe(document.body, {
     childList: true,
     subtree: true
-})
+}
+)

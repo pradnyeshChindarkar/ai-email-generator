@@ -54,6 +54,7 @@ public class EmailGeneratorService {
                     .build();
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            System.out.println(response.body());
             JsonNode jsonNode = objectMapper.readTree(response.body());
             return jsonNode
                     .path("candidates")
@@ -73,9 +74,16 @@ public class EmailGeneratorService {
     private String promptBuilder(EmailRequest emailRequest) {
         StringBuilder prompt = new StringBuilder();
         prompt.append(
-                "Generate an professional email reply for the following email content. Do not generate a 'Subject line'");
+                "Generate an email reply for the following email content. Do not generate a 'Subject line'");
         if (emailRequest.getTone() != null && !emailRequest.getTone().isEmpty()) {
             prompt.append(". Reply must be in ").append(emailRequest.getTone()).append(" tone");
+        }else{
+            prompt.append(". Reply must be in ").append("professional tone");
+        }
+        
+        if (!emailRequest.getInstructions().isEmpty() && emailRequest.getInstructions() != null) {
+            prompt.append("\n Follow this instructions while generating an email: ")
+                    .append(emailRequest.getInstructions());
         }
         prompt.append("\nSender's Email:\n").append(emailRequest.getEmailContent());
         return prompt.toString();

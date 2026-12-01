@@ -12,10 +12,10 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/api/email")
 @AllArgsConstructor
-@CrossOrigin("http://localhost:5173")
+@CrossOrigin("*")
+// @CrossOrigin("*")
 public class EmailGeneratorController {
     private final EmailGeneratorService emailGeneratorService;
-
     @PostMapping("/generate")
     public ResponseEntity<String> generateEmail(@RequestBody EmailRequest emailRequest){
         String response = emailGeneratorService.generateEmailReply(emailRequest);
