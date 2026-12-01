@@ -1,4 +1,4 @@
-function getMailToolbar2() {
+function getMailToolbar() {
     const toolbar = document.querySelector('div.bAK');
     if (toolbar) {
         return toolbar;
@@ -134,7 +134,7 @@ const injectDialogStyles = () => {
     document.head.appendChild(style);
 };
 
-const createReplyButton2 = () => {
+const createReplyButton = () => {
     const button2 = document.createElement('div')
     button2.classList = 'wG J-Z-I'
     button2.setAttribute('role', 'button')
@@ -149,13 +149,13 @@ const injectBtn = () => {
 
     if (doesBtn2Exists) doesBtn2Exists.remove();
 
-    const toolbar2 = getMailToolbar2();
+    const toolbar2 = getMailToolbar();
     if (!toolbar2) {
         console.error("Toolbar2 not found");
         return;
     }
 
-    const replyButton2 = createReplyButton2();
+    const replyButton2 = createReplyButton();
     replyButton2.classList.add("ai-reply-btn2");
 
     toolbar2.insertBefore(replyButton2, toolbar2.firstChild)
@@ -184,7 +184,7 @@ const injectBtn = () => {
 
         try {
             generateBtn.textContent = "Generating...";
-            generateBtn.ariaDisabled = true;
+            generateBtn.disabled = true;
 
             const tone = replyDialog.querySelector('#reply-tone').value;
 
@@ -216,8 +216,6 @@ const injectBtn = () => {
                 throw new Error(response.error || "Email generation failed");
             }
 
-            console.log("Generated Reply:", response);
-
             const generatedReply = response.data;
 
             const replyTextBox = document.querySelector(
@@ -246,7 +244,7 @@ const injectBtn = () => {
 
         } finally {
 
-            generateBtn.ariaDisabled = false;
+            generateBtn.disabled = false;
             generateBtn.textContent = "Generate Reply";
         }
     });

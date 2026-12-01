@@ -28,12 +28,7 @@ public class EmailGeneratorService {
     private String geminiAPIKey;
 
     public String generateEmailReply(EmailRequest emailRequest) {
-        // building a prompt
         String prompt = promptBuilder(emailRequest);
-        // structuring the request
-        // {
-        // "contents": [{"parts": [{"text": "Explain how AI works in a few words"}] }]
-        // }
         Map<String, Object> requestBody = Map.of(
                 "contents", new Object[] {
                         Map.of("parts", new Object[] {
@@ -41,7 +36,6 @@ public class EmailGeneratorService {
                         })
                 });
 
-        // getting response
         try {
             String jsonBody = objectMapper.writeValueAsString(requestBody);
             String url = geminiURL;

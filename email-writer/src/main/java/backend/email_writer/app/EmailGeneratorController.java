@@ -13,7 +13,6 @@ import lombok.AllArgsConstructor;
 @RequestMapping("/api/email")
 @AllArgsConstructor
 @CrossOrigin("*")
-// @CrossOrigin("*")
 public class EmailGeneratorController {
     private final EmailGeneratorService emailGeneratorService;
     @PostMapping("/generate")
