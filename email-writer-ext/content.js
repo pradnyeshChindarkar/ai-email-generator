@@ -7,7 +7,8 @@ function getMailToolbar2() {
 }
 
 function getEmailContent() {
-    const emailContent = document.querySelector(".a3s.aiL");
+    const email = document.querySelectorAll(".a3s.aiL");
+    const emailContent = email[email.length-1];
     if (emailContent) {
         return emailContent.innerText.trim();
     }
